@@ -177,6 +177,13 @@ prisons" becomes "twelve cities or more, every district" (a city is made from a 
   city is built, and a rule that must not appear in a city under way is switched by a field the save lacks
   (`state.locks`). What the story's places or the loot are drawn from must not change for a saved city: a new
   placement gets a stream of its own and reads `lockedLots`, never the other way round.
+- **What only new cities have** goes behind `state.rev` (`CITY_REV` in `tools.ts`; a recipe's or a piece's `rev`):
+  a city from before loads and plays on byte for byte as it did. Prove it: save one in the old build, play it on in both.
+- **Nothing kept on the `City` but outside its state** (a timer, a path, a bark kept): worked out again from the state
+  each step, or a loaded save plays differently. Prove it: save every 1,500 steps, replay the same commands from each,
+  and compare the fingerprints (2.71's dog diverged until its path was recomputed).
+- **Something the city stands on a tile for a while** (a crate, a person, a truck) makes the tile unbuildable, or a wall
+  built there turns walk-through when it leaves (2.71). Loot goes in through `c.stow`, never pushed past stack sizes.
 - **Draws from `state.rng` move every bot from that step on.** Keep the first day and night free of new draws, and
   read each moved snapshot: fingerprints alone (a new field), or counts too.
 - **The bots are chaotic.** One sample of 40 cities moved the scavenger's falls by 0.7 a week for a change that
@@ -189,7 +196,8 @@ prisons" becomes "twelve cities or more, every district" (a city is made from a 
 - **The picture** is `CityView` and its parts, handed frames by `play/city.ts`: nothing there reads the simulation,
   and nothing the player may walk through is thicker than a post. An effect begun by an event is stamped with
   `performance.now()`, the frame draws with the frame's own time, a moment earlier: never drop what is "not born
-  yet". A new CSS animation's name is searched for first (2.60's pulse took the meters' `city-low`).
+  yet". A new CSS animation's name is searched for first (2.60's pulse took the meters' `city-low`). A group redrawn
+  on a change is emptied (`clear()`), not only disposed: 2.69's rung noisemaker stayed on screen.
 - **Deaths, falls and ends inside an action**: after anything that can hurt the player (`hurt`, a burst), the step
   returns on `state.over` or a `dead` event before the dead move (Hardcore died twice in one step).
 - **In the browser**: `window.__city()`, `scripts/dev/citygo.ts`, `cityshot.ts` (`docs/TOOLS.md`); an edit reloads

@@ -76,15 +76,17 @@ Rules that matter every time:
   Its picture is a `SHOTS` entry in `scripts/dev/helpshot.ts` (`docs/TOOLS.md`), retaken when what
   it shows changes.
 - **Release**: build, `npm run check` green (gate on the exit code, never `npm test | tail`) → commit →
-  merge → `npm version patch|minor --no-git-tag-version` → **`npm run check` again at the new version**
+  merge → `npm version patch|minor --no-git-tag-version` (versions merged but not released leave
+  `package.json` at the last release: then `npm version X.Y.Z` exactly) → **`npm run check` again at the new version**
   (`docstest` reads it: 2.57.0 was tagged on a check run before the bump, failed on CI and was never
-  deployed) → commit "X.Y.Z", `git tag vX.Y.Z` → `git push --follow-tags origin main` (and the tag) →
+  deployed) → commit "X.Y.Z", `git tag vX.Y.Z` → `git push origin main vX.Y.Z` (the tag is lightweight:
+  `--follow-tags` leaves it behind) →
   `npm run released` in the background (waits for CI on HEAD, then the live bundle; exits 1 on a failed
   run or a timeout, 2 when the API is rate-limited and the site can't prove it; run it again later).
   Read what it printed, not only its exit code: a timeout with the deploy still running is checked
   by fetching the live bundle as `released.sh` does, not with a hand-written polling loop.
   Once it's live, `npm run docs:released` (the history entry marked released, the status line, the map
   viewer), then commit and push what it lists (with other work under way on a branch: in a
-  `git worktree` of `main`, `node_modules` linked, `git add docs assets/maps` only, never `-A`).
+  `git worktree` of `main`, `node_modules` linked, `git add -u docs assets/maps` only, never `-A`: untracked `docs/business/` stays out).
 - **Bots pass what people fail**: lessons and minigames are also played by hand in the browser
   at the three sizes before a release.

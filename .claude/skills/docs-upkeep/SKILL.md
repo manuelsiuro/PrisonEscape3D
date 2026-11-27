@@ -62,6 +62,8 @@ the measurements go in the history entry.
   of the queue done comes off).
 - **Releasing** (`CLAUDE.md`'s Release rule): after `npm run released` sees it live, run `npm run docs:released`.
   It marks the entry released, sets the status line and restamps the map viewer, then prints the commit to make.
+  What it doesn't touch is done by hand: whatever still says "built", "merged" or "on its branch" for this version
+  (a stage's batch table in `docs/phases/`, `PLAN.md` §8's prose, `BACKLOG.md`): `git grep` the version.
   An entry merged under its own version and never released on its own (a fix that rides in the next release)
   is relabelled before the bump ("out with the next release"): once the version passes it, `docstest` refuses
   its "not released yet" (2.57.0's CI failed on it and nothing was deployed). `CLAUDE.md`'s Release rule has the

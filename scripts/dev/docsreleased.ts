@@ -34,6 +34,10 @@ const title = readFileSync('docs/HISTORY.md', 'utf8')
 console.log(marked ? `v${version}: marked released in ${marked} file(s)` : `v${version}: no "not released yet" found (already marked?)`);
 console.log(`PLAN.md §8: Status (${today}): v${version}`);
 console.log(execSync('git status --short', { encoding: 'utf8' }).trim() || '(nothing changed)');
+// The title's first letter is lowered unless it starts with a name ("City Escape, …": its second word is capitalised).
+const lowered = title && !/^\S+ [A-Z]/.test(title) ? title.charAt(0).toLowerCase() + title.slice(1) : title;
+console.log(`Also: anything still saying "built", "merged" or "on its branch" for v${version} (git grep it).`);
 console.log(
-  `\nThen: git add docs assets/maps && git commit -m "Docs: ${version} released${title ? ` (${title.charAt(0).toLowerCase()}${title.slice(1)})` : ''}, the map viewer at this version" && git push`,
+  // -u: only what's tracked (untracked notes in docs/ stay out).
+  `\nThen: git add -u docs assets/maps && git commit -m "Docs: ${version} released${lowered ? ` (${lowered})` : ''}, the map viewer at this version" && git push`,
 );
